@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LAVAШ — Шаурма на углях</title>
+  <style>
+    :root {
+      --bg: #FAF9F6;
+      --text: #1F1F1F;
+      --muted: #6B6B6B;
+      --accent: #D95D39;
+      --accent-dark: #b94a2b;
+      --card: #FFFFFF;
+      --border: #E8E6E1;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(250, 249, 246, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      max-width: 1100px; margin: 0 auto;
+      padding: 14px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      flex-wrap: wrap;
+    }
+    .logo { font-weight: 800; font-size: 21px; letter-spacing: 0.08em; cursor: pointer; }
+    .logo span { color: var(--accent); }
+    nav { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+    nav a {
+      text-decoration: none; color: var(--muted);
+      font-weight: 500; cursor: pointer; font-size: 15px;
+    }
+    nav a.active, nav a:hover { color: var(--text); }
+    .cart-btn {
+      background: var(--text); color: #fff; border: none;
+      padding: 8px 16px; border-radius: 999px; cursor: pointer;
+      font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 8px;
+    }
+    .cart-count {
+      background: var(--accent); color: #fff; border-radius: 999px;
+      padding: 1px 7px; font-size: 12px;
+    }
+
+    main { max-width: 1100px; margin: 0 auto; padding: 40px 20px 80px; }
+    .page { display: none; animation: fade 0.25s ease; }
+    .page.active { display: block; }
+    @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+    .hero { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 40px; align-items: center; margin-bottom: 48px; }
+    .hero h1 { font-size: clamp(32px, 5vw, 52px); line-height: 1.1; margin-bottom: 16px; }
+    .hero p { color: var(--muted); font-size: 18px; margin-bottom: 28px; }
+    .hero-img {
+      width: 100%; height: 370px; object-fit: cover; border-radius: 20px;
+      border: 1px solid var(--border);
+    }
+    .stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px; margin-top: 24px;
+    }
+    .stat-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 20px; text-align: center;
+    }
+    .stat-card b { display: block; font-size: 28px; color: var(--accent); }
+    .stat-card span { color: var(--muted); font-size: 14px; }
+
+    .btn {
+      display: inline-block; background: var(--accent); color: #fff;
+      border: none; padding: 12px 22px; border-radius: 999px;
+      font-size: 15px; font-weight: 600; cursor: pointer; text-decoration: none;
+    }
+    .btn:hover { background: var(--accent-dark); }
+    .btn-outline {
+      background: transparent; color: var(--text);
+      border: 1px solid var(--border); margin-left: 8px;
+    }
+    .btn-outline:hover { background: #fff; }
+    .btn-sm { padding: 8px 14px; font-size: 14px; }
+
+    h2 { font-size: 32px; margin-bottom: 10px; }
+    h3.sub { font-size: 22px; margin: 36px 0 16px; }
+    .lead { color: var(--muted); margin-bottom: 28px; max-width: 680px; }
+
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+    .filter-btn {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      padding: 8px 16px; border-radius: 999px; cursor: pointer; font-weight: 500;
+    }
+    .filter-btn.active { background: var(--text); color: #fff; border-color: var(--text); }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 22px; display: flex; flex-direction: column;
+      justify-content: space-between;
+    }
+    .badge {
+      display: inline-block; font-size: 12px; font-weight: 600;
+      color: var(--accent); background: rgba(217, 93, 57, 0.1);
+      padding: 3px 10px; border-radius: 999px; margin-bottom: 10px; width: fit-content;
+    }
+    .card h3 { margin-bottom: 6px; font-size: 19px; }
+    .card p { color: var(--muted); font-size: 14px; }
+    .meta { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; }
+    .price { color: var(--accent); font-weight: 700; font-size: 20px; }
+    .weight { color: var(--muted); font-size: 13px; margin-left: 6px; font-weight: 400; }
+
+    .faq-item {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px 20px; margin-bottom: 12px;
+    }
+    .faq-item summary { font-weight: 600; cursor: pointer; }
+    .faq-item p { color: var(--muted); margin-top: 8px; font-size: 15px; }
+
+    input, textarea, select {
+      width: 100%; padding: 12px 14px; margin-bottom: 12px;
+      border: 1px solid var(--border); border-radius: 10px; font: inherit;
+      background: #fff;
+    }
+
+    /* Drawer корзины */
+    .drawer-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 40;
+    }
+    .drawer-backdrop.open { display: block; }
+    .drawer {
+      position: fixed; top: 0; right: -400px; width: min(380px, 100%); height: 100%;
+      background: var(--bg); border-left: 1px solid var(--border); z-index: 50;
+      display: flex; flex-direction: column; transition: right 0.25s ease;
+      padding: 20px;
+    }
+    .drawer.open { right: 0; }
+    .drawer-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .drawer-items { flex: 1; overflow-y: auto; }
+    .cart-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 12px; margin-bottom: 10px;
+    }
+    .qty-ctrl { display: flex; align-items: center; gap: 6px; }
+    .qty-btn {
+      width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--border);
+      background: #fff; cursor: pointer; font-weight: 700;
+    }
+    .drawer-footer { border-top: 1px solid var(--border); padding-top: 14px; }
+    .total-line { display: flex; justify-content: space-between; font-size: 18px; font-weight: 700; margin-bottom: 12px; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      text-align: center; padding: 24px 20px; color: var(--muted); font-size: 14px;
+    }
+    @media (max-width: 768px) {
+      .hero { grid-template-columns: 1fr; }
+      .hero-img { height: 260px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav">
+      <div class="logo" onclick="showPage('home')">LAVA<span>Ш</span></div>
+      <nav>
+        <a data-page="home" class="active" onclick="showPage('home')">Главная</a>
+        <a data-page="menu" onclick="showPage('menu')">Меню</a>
+        <a data-page="promos" onclick="showPage('promos')">Акции</a>
+        <a data-page="about" onclick="showPage('about')">О нас</a>
+        <a data-page="contacts" onclick="showPage('contacts')">Контакты</a>
+        <button class="cart-btn" onclick="toggleCart(true)">
+          Корзина <span class="cart-count" id="cartCount">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- ГЛАВНАЯ -->
+    <section id="home" class="page active">
+      <div class="hero">
+        <div>
+          <h1>Сочная шаурма на углях каждый день</h1>
+          <p>Свежее мясо с вертела, хрустящий лаваш и авторские соусы. Готовим за 5 минут на ваших глазах — с собой или с доставкой.</p>
+          <button class="btn" onclick="showPage('menu')">Выбрать в меню</button>
+          <button class="btn btn-outline" onclick="showPage('promos')">Комбо и акции</button>
+        </div>
+        <img class="hero-img" src="https://images.unsplash.com/photo-1648825525092-9214c70a1c72?auto=format&fit=crop&w=900&q=80" alt="Шаурма">
+      </div>
+
+      <div class="stats">
+        <div class="stat-card"><b>5 мин</b><span>Среднее время сборки</span></div>
+        <div class="stat-card"><b>100%</b><span>Свежее мясо без заморозки</span></div>
+        <div class="stat-card"><b>35 мин</b><span>Доставка по району</span></div>
+        <div class="stat-card"><b>10–23</b><span>Работаем без выходных</span></div>
+      </div>
+
+      <h3 class="sub">Хиты продаж</h3>
+      <div class="grid-3" id="hitsGrid"></div>
+    </section>
+
+    <!-- МЕНЮ -->
+    <section id="menu" class="page">
+      <h2>Меню</h2>
+      <p class="lead">Выберите категорию и добавьте блюда в корзину.</p>
+      <div class="filters">
+        <button class="filter-btn active" onclick="filterMenu('all', this)">Все</button>
+        <button class="filter-btn" onclick="filterMenu('shawarma', this)">Шаурма</button>
+        <button class="filter-btn" onclick="filterMenu('snacks', this)">Закуски</button>
+        <button class="filter-btn" onclick="filterMenu('drinks', this)">Напитки</button>
+        <button class="filter-btn" onclick="filterMenu('extras', this)">Соусы и добавки</button>
+      </div>
+      <div class="grid-3" id="menuGrid"></div>
+    </section>
+
+    <!-- АКЦИИ -->
+    <section id="promos" class="page">
+      <h2>Акции и комбо</h2>
+      <p class="lead">Выгодные наборы на каждый день и спецпредложения для новых гостей.</p>
+      <div class="grid-3">
+        <div class="card">
+          <div>
+            <span class="badge">Комбо</span>
+            <h3>Сытный обед</h3>
+            <p>Классическая шаурма + картофель фри + домашний лимонад 0.4 л.</p>
+          </div>
+          <div class="meta">
+            <div class="price">95 лей <span class="weight">выгода 20 лей</span></div>
+            <button class="btn btn-sm" onclick="addToCart('combo1')">В корзину</button>
+          </div>
+        </div>
+        <div class="card">
+          <div>
+            <span class="badge">Для двоих</span>
+            <h3>Дуэт XXL</h3>
+            <p>Две Сырные XXL шаурмы + две порции наггетсов + 2 чесночных соуса.</p>
+          </div>
+          <div class="meta">
+            <div class="price">210 лей <span class="weight">выгода 40 лей</span></div>
+            <button class="btn btn-sm" onclick="addToCart('combo2')">В корзину</button>
+          </div>
+        </div>
+        <div class="card">
+          <div>
+            <span class="badge">Постоянная</span>
+            <h3>Счастливые часы</h3>
+            <p>С понедельника по четверг с 14:00 до 16:00 скидка 15% на самовывоз любой шаурмы.</p>
+          </div>
+          <div class="meta">
+            <div class="price">−15%</div>
+            <button class="btn btn-sm btn-outline" style="margin:0" onclick="showPage('contacts')">Как забрать</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- О НАС -->
+    <section id="about" class="page">
+      <h2>О проекте</h2>
+      <p class="lead">Мы делаем уличную еду, за которую не стыдно: только свежее мясо, проверенные овощи и чистая открытая кухня.</p>
+      <div class="grid-3">
+        <div class="card">
+          <h3>🔥 Мясо на углях</h3>
+          <p>Маринуем курицу и говядину сами каждое утро, без полуфабрикатов и лишних добавок.</p>
+        </div>
+        <div class="card">
+          <h3>🥬 Свежие овощи</h3>
+          <p>Ежедневная поставка: хрустящая капуста, томаты, огурцы, маринованный лук и зелень.</p>
+        </div>
+        <div class="card">
+          <h3>🥣 Фирменные соусы</h3>
+          <p>Готовим чесночный, томатный и сырный соусы сами по собственным рецептам.</p>
+        </div>
+      </div>
+
+      <h3 class="sub">Частые вопросы</h3>
+      <details class="faq-item">
+        <summary>Сколько стоит доставка?</summary>
+        <p>Доставка по району — 25 лей. При заказе от 200 лей — бесплатно.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Можно ли убрать лук или добавить халапеньо?</summary>
+        <p>Конечно! Просто укажите пожелания в комментарии при оформлении заказа или выберите добавку в меню.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Как можно оплатить заказ?</summary>
+        <p>Принимаем наличные и банковскую карту как в точке самовывоза, так и у курьера.</p>
+      </details>
+    </section>
+
+    <!-- КОНТАКТЫ -->
+    <section id="contacts" class="page">
+      <h2>Контакты и оформление заказа</h2>
+      <p class="lead">Свяжитесь с нами или оставьте заявку — перезвоним для подтверждения за 2 минуты.</p>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Как нас найти</h3>
+          <p style="margin-top:10px"><strong>Адрес:</strong> ул. Примерная, 10</p>
+          <p><strong>График:</strong> Ежедневно с 10:00 до 23:00</p>
+          <p><strong>Телефон:</strong> +373 XX XXX XXX</p>
+          <p><strong>Instagram:</strong> @lavash_example</p>
+          <p style="margin-top:12px">Оплатить можно картой или наличными при получении. Самовывоз обычно готов через 5–10 минут после звонка.</p>
+        </div>
+        <div class="card">
+          <h3 style="margin-bottom: 12px;">Оформить заказ</h3>
+          <form onsubmit="submitOrder(event)">
+            <input id="nameInput" type="text" placeholder="Ваше имя" required />
+            <input id="phoneInput" type="tel" placeholder="Ваш номер телефона" required />
+            <select id="deliveryType">
+              <option value="Самовывоз">Самовывоз (бесплатно)</option>
+              <option value="Доставка">Доставка курьером</option>
+            </select>
+            <textarea id="orderSummary" rows="3" placeholder="Состав заказа (или заполнится из корзины)"></textarea>
+            <textarea id="commentInput" rows="2" placeholder="Адрес доставки / комментарий (например: без лука)"></textarea>
+            <button class="btn" type="submit" style="width:100%">Отправить заказ</button>
+          </form>
+          <p id="formMsg" style="margin-top: 12px; color: var(--accent); font-weight: 600;"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- КОРЗИНА (БОКОВАЯ ПАНЕЛЬ) -->
+  <div class="drawer-backdrop" id="backdrop" onclick="toggleCart(false)"></div>
+  <aside class="drawer" id="cartDrawer">
+    <div class="drawer-header">
+      <h3>Ваш заказ</h3>
+      <button class="qty-btn" onclick="toggleCart(false)">✕</button>
+    </div>
+    <div class="drawer-items" id="cartItems"></div>
+    <div class="drawer-footer">
+      <div class="total-line"><span>Итого:</span><span id="cartTotal">0 лей</span></div>
+      <button class="btn" style="width:100%" onclick="checkout()">Перейти к оформлению</button>
+    </div>
+  </aside>
+
+  <footer>© 2026 LAVAШ. Все права защищены.</footer>
+
+  <script>
+    const PRODUCTS = [
+      { id: 'classic', cat: 'shawarma', hit: true, name: 'Классическая (курица)', desc: 'Курица на углях, капуста, огурцы, томаты, фирменный белый соус.', weight: '380 г', price: 65 },
+      { id: 'cheese', cat: 'shawarma', hit: true, name: 'Сырная XXL', desc: 'Двойная курица, сыр чеддер, картофель фри, сырный и чесночный соусы.', weight: '480 г', price: 85 },
+      { id: 'beef', cat: 'shawarma', hit: true, name: 'С говядиной', desc: 'Сочная говядина на углях, маринованный лук, томаты, томатный и белый соусы.', weight: '400 г', price: 85 },
+      { id: 'spicy', cat: 'shawarma', name: 'Острая мексиканская', desc: 'Курица, халапеньо, кукуруза, фасоль, острый соус чили.', weight: '410 г', price: 75 },
+      { id: 'veggie', cat: 'shawarma', name: 'Вегетарианская (фалафель)', desc: 'Хрустящий фалафель, свежие овощи, хумус, тахини и зелень.', weight: '360 г', price: 60 },
+      { id: 'fries', cat: 'snacks', name: 'Картофель фри', desc: 'Хрустящая порция картофеля с морской солью.', weight: '150 г', price: 30 },
+      { id: 'nuggets', cat: 'snacks', name: 'Куриные наггетсы', desc: '6 штук в хрустящей панировке.', weight: '140 г', price: 45 },
+      { id: 'rings', cat: 'snacks', name: 'Луковые кольца', desc: 'Хрустящие кольца во фритюре.', weight: '130 г', price: 35 },
+      { id: 'lemonade', cat: 'drinks', name: 'Домашний лимонад', desc: 'Цитрус и мята, подаётся охлаждённым.', weight: '0.4 л', price: 25 },
+      { id: 'ayran', cat: 'drinks', name: 'Айран', desc: 'Традиционный прохладный кисломолочный напиток.', weight: '0.5 л', price: 20 },
+      { id: 'sauce_garlic', cat: 'extras', name: 'Соус чесночный', desc: 'Фирменный сливочно-чесночный соус.', weight: '50 г', price: 10 },
+      { id: 'jalapeno', cat: 'extras', name: 'Халапеньо / сыр', desc: 'Дополнительная порция сыра или острого перца в шаурму.', weight: '30 г', price: 12 },
+      // Комбо
+      { id: 'combo1', cat: 'hidden', name: 'Комбо «Сытный обед»', desc: 'Классическая + фри + лимонад.', weight: 'набор', price: 95 },
+      { id: 'combo2', cat: 'hidden', name: 'Комбо «Дуэт XXL»', desc: '2 Сырные XXL + 2 наггетса + 2 соуса.', weight: 'набор', price: 210 },
+    ];
+
+    let cart = {};
+
+    function cardHTML(p) {
+      return `
+        <div class="card">
+          <div>
+            ${p.hit ? '<span class="badge">Хит</span>' : ''}
+            <h3>${p.name}</h3>
+            <p>${p.desc}</p>
+          </div>
+          <div class="meta">
+            <div class="price">${p.price} лей <span class="weight">${p.weight}</span></div>
+            <button class="btn btn-sm" onclick="addToCart('${p.id}')">В корзину</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHits() {
+      document.getElementById('hitsGrid').innerHTML = PRODUCTS.filter(p => p.hit).map(cardHTML).join('');
+    }
+
+    function filterMenu(cat, btn) {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const list = PRODUCTS.filter(p => p.cat !== 'hidden' && (cat === 'all' || p.cat === cat));
+      document.getElementById('menuGrid').innerHTML = list.map(cardHTML).join('');
+    }
+
+    function showPage(id) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      const link = document.querySelector(`nav a[data-page="${id}"]`);
+      if (link) link.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function addToCart(id) {
+      cart[id] = (cart[id] || 0) + 1;
+      updateCartUI();
+      toggleCart(true);
+    }
+
+    function changeQty(id, delta) {
+      cart[id] = (cart[id] || 0) + delta;
+      if (cart[id] <= 0) delete cart[id];
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      const ids = Object.keys(cart);
+      const count = ids.reduce((s, id) => s + cart[id], 0);
+      document.getElementById('cartCount').textContent = count;
+
+      const itemsEl = document.getElementById('cartItems');
+      if (!ids.length) {
+        itemsEl.innerHTML = '<p style="color:var(--muted)">Корзина пока пуста. Выберите блюда в меню!</p>';
+        document.getElementById('cartTotal').textContent = '0 лей';
+        return;
+      }
+
+      let total = 0;
+      itemsEl.innerHTML = ids.map(id => {
+        const p = PRODUCTS.find(x => x.id === id);
+        const qty = cart[id];
+        total += p.price * qty;
+        return `
+          <div class="cart-row">
+            <div>
+              <div style="font-weight:600; font-size:14px">${p.name}</div>
+              <div style="color:var(--muted); font-size:13px">${p.price * qty} лей</div>
+            </div>
+            <div class="qty-ctrl">
+              <button class="qty-btn" onclick="changeQty('${id}', -1)">−</button>
+              <span>${qty}</span>
+              <button class="qty-btn" onclick="changeQty('${id}', 1)">+</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('cartTotal').textContent = `${total} лей`;
+    }
+
+    function toggleCart(open) {
+      document.getElementById('backdrop').classList.toggle('open', open);
+      document.getElementById('cartDrawer').classList.toggle('open', open);
+    }
+
+    function checkout() {
+      const ids = Object.keys(cart);
+      if (ids.length) {
+        const summary = ids.map(id => {
+          const p = PRODUCTS.find(x => x.id === id);
+          return `${p.name} × ${cart[id]}`;
+        }).join(', ');
+        document.getElementById('orderSummary').value = `${summary} (Итого: ${document.getElementById('cartTotal').textContent})`;
+      }
+      toggleCart(false);
+      showPage('contacts');
+    }
+
+    function submitOrder(e) {
+      e.preventDefault();
+      document.getElementById('formMsg').textContent = 'Заказ принят (демо-режим). Скоро перезвоним для подтверждения!';
+      cart = {};
+      updateCartUI();
+      e.target.reset();
+    }
+
+    renderHits();
+    filterMenu('all');
+    updateCartUI();
+  </script>
+</body>
+</html>
